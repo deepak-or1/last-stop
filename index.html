@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A daily New York City trivia game. The less obvious your answer, the farther you ride.">
+<meta property="og:title" content="Last Stop">
+<meta property="og:description" content="Daily New York City trivia. The less obvious your answer, the farther you ride.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f7c600'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-weight='900' font-size='20' text-anchor='middle' fill='%2315171a'%3EL%3C/text%3E%3C/svg%3E">
+<!--page-->
+<title>Last Stop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=Cinzel:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&display=swap">
+<style>
+/* Layout: the city up top (skyline with an elevated train), the station below (tiled wall, mosaic name tablet, black enamel signs, LED countdown). One narrow column. */
+:root {
+  --wall: #e9ece8; --grout: #d6dbd5; --card: #ffffff; --rule: #c6ccc5;
+  --ink: #15171a; --muted: #565d63;
+  --sign: #111213; --sign-ink: #fafaf8; --sign-muted: #b9bdbf; --sign-edge: #111213;
+  --ok: #0c7a45; --bad: #b3261e;
+  --r1: #d4351c; --r2: #1d5fbf; --r3: #14804a; --r4: #7d3bb0; --r5: #b85c00; --bullet-ink: #ffffff;
+  --taxi: #f7c600; --taxi-deep: #c79a00; --taxi-ink: #15171a;
+  /* sky */
+  --sky1: #86c8f1; --sky2: #fbe4cc; --b-back: #a9c0d4; --b-mid: #7b95ae; --b-front: #3c5268; --win: #cfe3f1; --crown: #f2c14e;
+  --girder: #223242; --orb: #ffd76a; --star-o: 0; --cloud-o: .92; --cloud: #ffffff; --tb: #d9dde1; --tw2: #2c3e50; --ts: #1d5fbf;
+  /* objects that look the same day or night */
+  --mosaic-ground: #1e3f86; --mosaic-a: #d2a63f; --mosaic-b: #2d7358; --mosaic-tile: #f4efe1; --mosaic-grout: #14285a;
+  --led: #ffb000; --led-off: #3b2b06; --led-red: #ff5a48; --led-bg: #0d0b07;
+  --sign-rule: #3a3f44; --steel-a: #aab1b8; --steel-b: #dfe3e6; --glass: #1b2733;
+  --pg-body: #8a99b0; --pg-wing: #5f6e86; --pg-neck: #4f9c86; --pg-beak: #e3a23a; --pg-leg: #e2788a; --pg-cap: #1d2f5e;
+  --display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mosaic: "Cinzel", "Times New Roman", Times, serif;
+  --dot: "Doto", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --wall: #15171a; --grout: #1d2023; --card: #212427; --rule: #383d42;
+  --ink: #f0f1ee; --muted: #a2a8ad;
+  --sign: #08090a; --sign-muted: #a9aeb1; --sign-edge: #3a3f44;
+  --ok: #4cc88a; --bad: #ff8a80;
+  --r1: #f26a55; --r2: #6aa6f7; --r3: #46c283; --r4: #bb85ea; --r5: #eb9a42; --bullet-ink: #0b0c0d;
+  --sky1: #060a1e; --sky2: #3b2a60; --b-back: #1d2553; --b-mid: #131a3d; --b-front: #090d21; --win: #ffd66b; --crown: #ffd66b;
+  --girder: #04060f; --orb: #f3efd9; --star-o: 1; --cloud-o: .14; --cloud: #8f9ac4; --tb: #aab1ba; --tw2: #ffe9a8; --ts: #6aa6f7;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --wall: #15171a; --grout: #1d2023; --card: #212427; --rule: #383d42;
+  --ink: #f0f1ee; --muted: #a2a8ad;
+  --sign: #08090a; --sign-muted: #a9aeb1; --sign-edge: #3a3f44;
+  --ok: #4cc88a; --bad: #ff8a80;
+  --r1: #f26a55; --r2: #6aa6f7; --r3: #46c283; --r4: #bb85ea; --r5: #eb9a42; --bullet-ink: #0b0c0d;
+  --sky1: #060a1e; --sky2: #3b2a60; --b-back: #1d2553; --b-mid: #131a3d; --b-front: #090d21; --win: #ffd66b; --crown: #ffd66b;
+  --girder: #04060f; --orb: #f3efd9; --star-o: 1; --cloud-o: .14; --cloud: #8f9ac4; --tb: #aab1ba; --tw2: #ffe9a8; --ts: #6aa6f7;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background-color: var(--wall);
+  background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px);
+  background-size: 64px 32px;
+  color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; }
+:focus-visible { outline: 3px solid var(--r2); outline-offset: 2px; }
+.c1 { --c: var(--r1); } .c2 { --c: var(--r2); } .c3 { --c: var(--r3); } .c4 { --c: var(--r4); } .c5 { --c: var(--r5); }
+
+/* ---------- the city ---------- */
+.sky { position: relative; height: clamp(190px, 34vw, 270px); background: linear-gradient(var(--sky1), var(--sky2)); overflow: hidden; transition: height .5s cubic-bezier(.2,.7,.2,1); }
+body.playing .sky { height: clamp(124px, 14vw, 190px); }
+.sky svg { display: block; width: 100%; height: 100%; }
+.stars { opacity: var(--star-o); } .star { fill: #fff; animation: twinkle 3.2s ease-in-out infinite alternate; }
+.orb { fill: var(--orb); }
+.clouds { opacity: var(--cloud-o); } .cloud { fill: var(--cloud); animation: drift 38s ease-in-out infinite alternate; }
+.birds { fill: none; stroke: var(--b-front); stroke-width: 1.4; stroke-linecap: round; animation: fly 46s linear infinite; animation-delay: -14s; }
+.b0 { fill: var(--b-back); } .b1 { fill: var(--b-mid); } .l1 { stroke: var(--b-mid); stroke-width: 1.6; fill: none; } .l1.thin { stroke-width: .7; }
+.b2 { fill: var(--b-front); } .w { fill: var(--win); } .w.tw { animation: flick 7s steps(1) infinite; } .crown { fill: var(--crown); }
+.girder { fill: var(--girder); }
+.el { animation: el 24s linear infinite; animation-delay: -3s; }
+.cab { animation: cab 34s linear infinite; } .cab.b { animation-duration: 47s; animation-delay: -21s; } .cabb { fill: var(--taxi); } .cabw { fill: var(--glass); }
+.tb { fill: var(--tb); } .tw2 { fill: var(--tw2); } .td { fill: var(--girder); opacity: .55; } .ts { fill: var(--ts); }
+@keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(50px); } }
+@keyframes fly { from { transform: translate(-60px, 10px); } to { transform: translate(1660px, -24px); } }
+@keyframes flick { 0%, 62% { opacity: 1; } 63%, 100% { opacity: .12; } }
+@keyframes cab { from { transform: translateX(1660px); } to { transform: translateX(-80px); } }
+@keyframes el { 0% { transform: translateX(-380px); } 58%, 100% { transform: translateX(1640px); } }
+
+.snd { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); appearance: none; border: 0; cursor: pointer;
+  background: var(--sign); color: var(--sign-ink); font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 10px; display: flex; align-items: center; gap: 6px; }
+.snd svg { width: 14px; height: 14px; display: block; }
+.snd .off { display: none; } .snd[aria-pressed="false"] .on { display: none; } .snd[aria-pressed="false"] .off { display: block; }
+
+/* ---------- the station ---------- */
+#app { max-width: 592px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-block: 30px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#app > * { animation: rise .42s cubic-bezier(.2,.7,.2,1) backwards; }
+#app > :nth-child(2) { animation-delay: .06s; } #app > :nth-child(3) { animation-delay: .12s; } #app > :nth-child(4) { animation-delay: .18s; } #app > :nth-child(5) { animation-delay: .24s; }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+
+/* pigeon, perched on the top edge of whatever leads the screen */
+.perch { position: absolute; right: 22px; bottom: 100%; width: 58px; margin-bottom: -4px; pointer-events: none; transform-origin: 50% 100%; }
+.perch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.perch .head { animation: bob 2.6s steps(1) infinite; transform-box: fill-box; transform-origin: 30% 100%; }
+.perch .lid { animation: blink 4.3s steps(1) infinite; }
+.perch.no { animation: shakehead .42s; }
+.perch.hop { animation: hop .6s cubic-bezier(.3,0,.3,1); }
+@keyframes bob { 0%, 44% { transform: none; } 45%, 52% { transform: translateX(3px); } 53%, 78% { transform: none; } 79%, 86% { transform: translateX(3px) rotate(6deg); } 87%, 100% { transform: none; } }
+@keyframes blink { 0%, 92% { opacity: 0; } 93%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes shakehead { 20% { transform: rotate(-9deg); } 50% { transform: rotate(8deg); } 80% { transform: rotate(-5deg); } }
+@keyframes hop { 30% { transform: translateY(-16px) rotate(-6deg); } 55% { transform: translateY(0); } 72% { transform: translateY(-7px); } }
+
+/* mosaic name tablet */
+.tablet { position: relative; padding: 12px;
+  background: linear-gradient(90deg, var(--mosaic-grout) 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(var(--mosaic-grout) 1px, transparent 1px) 0 0 / 12px 12px,
+    repeating-conic-gradient(var(--mosaic-a) 0 25%, var(--mosaic-b) 0 50%) 0 0 / 24px 24px;
+  box-shadow: 0 3px 0 rgba(0,0,0,.28); }
+.tablet-in { padding: 18px 10px 16px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center;
+  background: linear-gradient(90deg, var(--mosaic-grout) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(var(--mosaic-grout) 1px, transparent 1px) 0 0 / 8px 8px, var(--mosaic-ground); }
+.tiles { margin: 0; font-family: var(--mosaic); font-weight: 900; font-size: clamp(34px, 10.6vw, 66px); line-height: 1.02; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: var(--mosaic-tile); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .tiles { background: linear-gradient(90deg, var(--mosaic-ground) 1px, transparent 1px) 0 0 / 5px 5px, linear-gradient(var(--mosaic-ground) 1px, transparent 1px) 0 0 / 5px 5px, var(--mosaic-tile);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+}
+.tab-sub { margin: 0; font-family: var(--display); font-weight: 700; font-stretch: 112%; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mosaic-tile); }
+.lede { margin: 0; font-size: 18px; line-height: 1.4; text-wrap: balance; text-align: center; }
+
+/* enamel sign */
+.sign { background: var(--sign); color: var(--sign-ink); border: 1px solid var(--sign-edge); padding: 26px 20px 20px; position: relative; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 3px 0 rgba(0,0,0,.28); }
+.sign::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: var(--sign-ink); }
+.eyebrow { font-family: var(--display); font-weight: 700; font-stretch: 112%; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--sign-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-right: 70px; }
+.sign p { margin: 0; color: var(--sign-muted); max-width: 44ch; }
+.prompt { font-family: var(--display); font-weight: 700; font-stretch: 96%; font-size: clamp(24px, 7vw, 32px); line-height: 1.12; margin: 0; text-wrap: balance; }
+
+.bullet { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-family: var(--display); font-weight: 800; font-size: 16px; color: var(--bullet-ink); background: var(--c, var(--muted)); flex: none; }
+.bullet.sm { width: 22px; height: 22px; font-size: 12px; letter-spacing: 0; }
+
+.card { background: var(--card); border: 1px solid var(--rule); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 18px; margin: 0; }
+.rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.rules li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.rules li .bullet { margin-top: 1px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.ladder { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.ladder li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+
+.btn { appearance: none; border: 0; background: var(--taxi); color: var(--taxi-ink); font-family: var(--display); font-weight: 800; font-stretch: 105%; font-size: 18px; padding: 15px 18px 13px; cursor: pointer; text-align: center;
+  box-shadow: 0 5px 0 var(--taxi-deep); transition: transform .08s, box-shadow .08s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 0 var(--taxi-deep); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--taxi-deep); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.ghost:hover, .btn.ghost:active { transform: none; box-shadow: inset 0 0 0 2px var(--ink); background: var(--wall); }
+.btn.go { font-size: 21px; padding: 18px 18px 16px; margin-bottom: 5px; background-image: repeating-conic-gradient(var(--taxi-ink) 0 25%, transparent 0 50%); background-size: 12px 12px; background-repeat: repeat-x; background-position: 0 100%; padding-bottom: 24px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.row > * { flex: 1 1 160px; min-width: 0; }
+
+/* line tracker */
+.tracker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.tracker .leg { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-top: 4px solid var(--rule); }
+.tracker .leg.done { border-top-color: var(--c); }
+.tracker .leg.now { border-top-color: var(--ink); }
+.tracker .leg.todo .bullet, .tracker .leg.now .bullet { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 2px var(--rule); }
+.tracker .leg.now .bullet { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.tracker .pts { font-family: var(--display); font-size: 13px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; min-height: 20px; }
+
+/* countdown board */
+.led { background: var(--led-bg); color: var(--led); padding: 10px 12px 12px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; border: 1px solid var(--sign-edge); }
+.led-txt { font-family: var(--dot); font-weight: 900; font-size: 19px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.led-num { font-family: var(--dot); font-weight: 900; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.led-bar { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; }
+.led-bar i { height: 7px; background: var(--led-off); }
+.led-bar i.on { background: var(--led); box-shadow: 0 0 6px var(--led); }
+.led.low { color: var(--led-red); } .led.low .led-bar i.on { background: var(--led-red); box-shadow: 0 0 6px var(--led-red); }
+.led.low .led-num { animation: pulse 1s steps(2) infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+
+.answer { display: flex; gap: 10px; align-items: flex-start; }
+.answer input { flex: 1; min-width: 0; padding: 14px 14px; font-size: 18px; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; }
+.answer .btn { flex: none; }
+.feedback { min-height: 24px; margin: 0; font-size: 15px; font-weight: 500; color: var(--bad); }
+@keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.shake { animation: shake .3s; }
+
+/* the ride */
+.ride { position: relative; height: 82px; margin: 0 30px; }
+.ride .rail { position: absolute; left: 0; right: 0; top: 44px; height: 6px; background: var(--rule); }
+.ride .rail b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c); transition: width .34s cubic-bezier(.5,0,.3,1); }
+.ride .node { position: absolute; top: 38px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 4px var(--rule); }
+.ride .node.on { box-shadow: inset 0 0 0 4px var(--c); animation: ping .4s; }
+.ride .lab { position: absolute; top: 60px; transform: translateX(-50%); font-family: var(--display); font-weight: 700; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ride .car { position: absolute; top: 4px; left: 0; width: 64px; margin-left: -32px; transition: left .34s cubic-bezier(.5,0,.3,1); }
+.ride .car svg { display: block; width: 100%; height: auto; }
+.ride.held .car { animation: held 1.1s steps(2) 2; }
+@keyframes ping { 40% { transform: scale(1.7); } }
+@keyframes held { 50% { opacity: .35; } }
+.cb { fill: var(--steel-b); stroke: var(--steel-a); stroke-width: 1; } .cw { fill: var(--glass); } .cs { fill: var(--c); } .cwh { fill: var(--ink); }
+
+.gain { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.gain .big { font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: 48px; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.gain .what { font-family: var(--display); font-weight: 700; font-size: 21px; overflow-wrap: anywhere; }
+.verdict { margin: 0; transition: opacity .3s; } .verdict.wait { opacity: 0; }
+.kv { margin: 0; display: grid; gap: 8px; }
+.kv div { display: grid; gap: 2px; }
+.kv dt { font-family: var(--display); font-weight: 700; font-stretch: 112%; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.kv dd { margin: 0; }
+
+/* final */
+.sign .total { font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: clamp(60px, 19vw, 96px); line-height: .9; margin: 0; font-variant-numeric: tabular-nums; color: var(--taxi); }
+.sign .total small { font-size: .36em; font-weight: 700; font-stretch: 100%; color: var(--sign-muted); }
+.legs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.legs li { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.legs li:first-child { padding-top: 0; }
+.legs .txt { min-width: 0; display: grid; gap: 1px; }
+.legs .q { font-size: 13px; color: var(--muted); }
+.legs .a { font-weight: 600; overflow-wrap: anywhere; }
+.legs .best { font-size: 13px; color: var(--muted); }
+.pips { display: flex; gap: 4px; }
+.pips i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rule); }
+.pips i.on { background: var(--c); box-shadow: none; animation: ping .45s backwards; }
+.share { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; padding: 10px 12px; background: var(--wall); color: var(--ink); border: 1px solid var(--rule); resize: none; border-radius: 0; }
+.copied { font-size: 14px; color: var(--ok); margin: 0; min-height: 21px; }
+
+.route { position: relative; display: grid; grid-template-columns: repeat(25, 1fr); gap: 2px; margin-top: 34px; --c: var(--taxi); }
+.route i { height: 9px; background: var(--sign-rule); }
+.route i.on { background: var(--c); }
+.route.run i.on { animation: lay .01s linear backwards; }
+.route .car { position: absolute; bottom: 100%; margin-bottom: 1px; left: 0; width: 46px; margin-left: -23px; }
+.route.run .car { transition: left .9s cubic-bezier(.33,1,.68,1) .48s; }
+.route .car svg { display: block; width: 100%; height: auto; }
+@keyframes lay { from { background: var(--sign-rule); } }
+
+/* confetti of line bullets */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+.confetti i { position: absolute; top: -24px; border-radius: 50%; background: var(--c); animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+/* car doors between screens */
+.doors { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; display: flex; }
+.door { flex: 1; position: relative; background: linear-gradient(90deg, var(--steel-a), var(--steel-b) 45%, var(--steel-a)); transition: transform .3s cubic-bezier(.6,0,.3,1); }
+.door.l { transform: translateX(-101%); border-right: 5px solid var(--glass); } .door.r { transform: translateX(101%); border-left: 5px solid var(--glass); }
+.doors.shut .door { transform: none; }
+.door::before { content: ""; position: absolute; top: 18%; height: 36%; width: min(46%, 190px); background: var(--glass); border-radius: 22px; }
+.door.l::before { right: 9%; } .door.r::before { left: 9%; }
+.door::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(135deg, var(--taxi) 0 14px, var(--taxi-ink) 14px 28px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .star, .cloud, .birds, .w.tw, .el, .cab, .perch .head, .perch .lid, .perch.no, .perch.hop, #app > *, .shake, .ride .node.on, .pips i.on, .led.low .led-num, .ride.held .car { animation: none; }
+  .el { transform: translateX(700px); } .cab { transform: translateX(640px); } .cab.b { transform: translateX(905px); }
+  .sky, .ride .car, .ride .rail b, .door, .btn, .route.run .car { transition: none; }
+}
+</style>
+</head>
+<body>
+<!--page-->
+<header class="sky" id="sky">
+  <svg id="skyline" viewBox="0 0 1600 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound">
+    <svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11.5 6l3 4M14.5 6l-3 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span id="sndtxt">Sound on</span>
+  </button>
+</header>
+<main id="app"></main>
+<div class="doors" id="doors" aria-hidden="true"><div class="door l"></div><div class="door r"></div></div>
+
+<script>
+/* ---------- answer banks: [stops, name, "alias|alias"] ; stops 1 = the answer everyone gives, 5 = almost nobody ---------- */
+const CATS = [
+{ id:"bridges", g:"bridges", short:"Manhattan bridges", prompt:"Name a bridge that touches Manhattan Island.",
+  strip:["bridge","avenue","ave","av","street","st"],
+  nope:{ "verrazzano":"The Verrazzano links Brooklyn and Staten Island.", "verrazano":"The Verrazzano links Brooklyn and Staten Island.", "kosciuszko":"The Kosciuszko links Brooklyn and Queens.", "roosevelt island":"The Roosevelt Island Bridge goes to Queens, not Manhattan.", "whitestone":"The Whitestone links the Bronx and Queens.", "throgs neck":"The Throgs Neck links the Bronx and Queens.", "hell gate":"Hell Gate runs from Queens to Wards Island." },
+  a:[
+  [1,"Brooklyn Bridge",""],[1,"George Washington Bridge","gwb|gw|george washington"],[2,"Manhattan Bridge",""],[2,"Williamsburg Bridge","willy b"],
+  [2,"Queensboro Bridge","queensborough|59|ed koch|ed koch queensboro|koch"],[3,"RFK Triborough Bridge","triborough|triboro|rfk|robert f kennedy|robert kennedy"],
+  [4,"Henry Hudson Bridge","henry hudson"],[4,"High Bridge","highbridge"],[4,"Willis Avenue Bridge",""],[4,"Third Avenue Bridge",""],
+  [5,"Macombs Dam Bridge","macombs|macomb dam|mccombs dam"],[5,"Washington Bridge","181"],[5,"Alexander Hamilton Bridge","hamilton"],
+  [5,"Broadway Bridge",""],[5,"University Heights Bridge","207"],[5,"Madison Avenue Bridge",""],[5,"145th Street Bridge",""],
+  [5,"Wards Island Bridge","wards island footbridge|103 footbridge"],[5,"Park Avenue Bridge",""],[5,"Spuyten Duyvil Bridge",""] ]},
+
+{ id:"ltrain", g:"subway", short:"L train stops", prompt:"Name a stop on the L train.",
+  strip:["av","ave","avenue","avs","st","street","station","stop"],
+  a:[
+  [1,"Bedford Av",""],[1,"14 St–Union Sq","union square|union sq|14 union square|14"],[2,"1 Av",""],[2,"3 Av",""],[2,"6 Av",""],[2,"8 Av",""],
+  [2,"Lorimer St",""],[3,"Graham Av",""],[3,"Grand St",""],[3,"Montrose Av",""],[3,"Morgan Av",""],[3,"Jefferson St",""],[3,"DeKalb Av","de kalb"],
+  [3,"Myrtle–Wyckoff Avs","myrtle|wyckoff"],[3,"Broadway Junction","broadway jct|bway junction"],[4,"Halsey St",""],[4,"Wilson Av",""],
+  [4,"Atlantic Av",""],[4,"Canarsie–Rockaway Parkway","canarsie|rockaway parkway|rockaway pkwy|canarsie rockaway pkwy"],
+  [5,"Bushwick Av–Aberdeen St","bushwick|aberdeen"],[5,"Sutter Av",""],[5,"Livonia Av",""],[5,"New Lots Av",""],[5,"East 105 St","e 105|105"] ]},
+
+{ id:"seven", g:"subway", short:"7 train stops", prompt:"Name a stop on the 7 train.",
+  strip:["av","ave","avenue","st","street","station","stop","blvd","boulevard"],
+  nope:{ "queens plaza":"Queens Plaza is the E, M and R stop a block away. The 7 uses Queensboro Plaza." },
+  a:[
+  [1,"Times Sq–42 St","times square|times sq|42 times square|times square 42"],[1,"Grand Central–42 St","grand central|grand central terminal|42 grand central"],
+  [1,"Flushing–Main St","flushing|main|main flushing"],[2,"34 St–Hudson Yards","hudson yards|34"],
+  [2,"Mets–Willets Point","willets point|mets|citi field|shea stadium|shea"],[3,"5 Av–Bryant Park","5|bryant park"],
+  [3,"Vernon Blvd–Jackson Av","vernon|jackson"],[3,"Court Sq","court square"],[3,"Queensboro Plaza","queensborough plaza"],
+  [3,"61 St–Woodside","61|woodside"],[3,"74 St–Broadway","74|jackson heights|roosevelt|jackson heights roosevelt|roosevelt jackson heights"],
+  [4,"Hunters Point Av","hunter point"],[4,"46 St–Bliss St","46|bliss"],[4,"82 St–Jackson Heights","82"],[4,"Junction Blvd",""],
+  [4,"103 St–Corona Plaza","103|corona plaza|corona"],[5,"33 St–Rawson St","33|rawson"],[5,"40 St–Lowery St","40|lowery"],[5,"52 St",""],
+  [5,"69 St","fisk"],[5,"90 St–Elmhurst Av","90|elmhurst"],[5,"111 St",""] ]},
+
+{ id:"avenues", g:"avenues", short:"Named Manhattan avenues", prompt:"Name a Manhattan avenue that has a name instead of a number or letter.",
+  strip:["avenue","ave","av"],
+  nope:{ "broadway":"Broadway isn't an avenue.", "central park west":"Central Park West isn't an avenue by name.", "riverside":"Riverside is a drive.", "riverside drive":"Riverside is a drive.", "bowery":"The Bowery is just the Bowery." },
+  a:[
+  [1,"Park Avenue","park south"],[1,"Madison Avenue",""],[1,"Lexington Avenue","lex"],[2,"Amsterdam Avenue",""],[2,"Columbus Avenue",""],
+  [2,"West End Avenue",""],[2,"Avenue of the Americas","americas"],[3,"York Avenue",""],[3,"St. Nicholas Avenue","saint nicholas|st nick"],
+  [3,"Lenox Avenue",""],[3,"East End Avenue",""],[3,"Greenwich Avenue",""],[3,"Vanderbilt Avenue",""],[4,"Convent Avenue",""],
+  [4,"Fort Washington Avenue","ft washington"],[4,"Pleasant Avenue",""],[4,"Morningside Avenue",""],[4,"Manhattan Avenue",""],[4,"Fashion Avenue",""],
+  [5,"Edgecombe Avenue",""],[5,"Claremont Avenue",""],[5,"Wadsworth Avenue",""],[5,"Audubon Avenue",""],[5,"Haven Avenue",""],[5,"Pinehurst Avenue",""],
+  [5,"Bennett Avenue",""],[5,"Nagle Avenue",""],[5,"Sherman Avenue",""],[5,"Post Avenue",""],[5,"Seaman Avenue",""],[5,"Vermilyea Avenue",""],[5,"Bradhurst Avenue",""] ]},
+
+{ id:"mayors", g:"mayors", short:"Mayors since 1900", prompt:"Name a mayor of New York City who took office after 1900.",
+  nope:{ "van wyck":"Robert Van Wyck took office in 1898.", "robert van wyck":"Robert Van Wyck took office in 1898.", "cuomo":"Cuomo was governor, never mayor.", "hochul":"Hochul is governor." },
+  a:[
+  [1,"Fiorello La Guardia","la guardia|laguardia|fiorello laguardia"],[1,"Rudy Giuliani","giuliani|rudolph giuliani"],[1,"Michael Bloomberg","bloomberg|mike bloomberg"],
+  [1,"Bill de Blasio","de blasio|deblasio|bill deblasio"],[1,"Eric Adams","adams"],[1,"Zohran Mamdani","mamdani"],[2,"Ed Koch","koch|edward koch"],
+  [2,"David Dinkins","dinkins"],[3,"John Lindsay","lindsay"],[3,"Abraham Beame","beame|abe beame"],[3,"Jimmy Walker","walker|james walker"],
+  [3,"Robert F. Wagner Jr.","wagner|robert wagner|robert f wagner"],[4,"William O'Dwyer","odwyer|bill odwyer"],[5,"Vincent Impellitteri","impellitteri"],
+  [5,"John P. O'Brien","obrien|john obrien"],[5,"John Hylan","hylan|hyland|john f hylan"],[5,"John Purroy Mitchel","mitchel|john mitchel|purroy mitchel"],
+  [5,"William Jay Gaynor","gaynor|william gaynor"],[5,"George B. McClellan Jr.","mcclellan|george mcclellan"],[5,"Seth Low","low"],
+  [5,"Joseph V. McKee","mckee|joseph mckee"],[5,"Ardolph Kline","kline"] ]},
+
+{ id:"islands", g:"islands", short:"Other islands", prompt:"Name an island in New York City other than Manhattan, Staten Island and Long Island.",
+  strip:["island","islands"],
+  nope:{ "coney":"Coney Island has been a peninsula since its creek was filled in.", "little":"Little Island is a park built on piles in the Hudson.", "manhattan":"The prompt rules that one out.", "staten":"The prompt rules that one out.", "long":"The prompt rules that one out.", "marble hill":"Marble Hill was cut off from Manhattan, then joined to the mainland.", "rockaway":"The Rockaways are a peninsula." },
+  a:[
+  [1,"Roosevelt Island","welfare|blackwells"],[1,"Governors Island","governor"],[1,"Ellis Island",""],[1,"Liberty Island","bedloes|statue of liberty"],
+  [2,"Rikers Island","riker"],[2,"Randalls and Wards Islands","randalls|randall|wards|ward|randalls wards"],[3,"City Island",""],[3,"Hart Island","harts"],
+  [4,"North Brother Island",""],[4,"Broad Channel",""],[5,"South Brother Island",""],[5,"U Thant Island","belmont"],[5,"Mill Rock",""],
+  [5,"Hoffman Island",""],[5,"Swinburne Island",""],[5,"Shooters Island",""],[5,"Pralls Island","prall"],[5,"Isle of Meadows",""],
+  [5,"High Island",""],[5,"Rat Island",""],[5,"Canarsie Pol",""],[5,"Ruffle Bar",""] ]},
+
+{ id:"theatres", g:"theatres", short:"Broadway theatres", prompt:"Name a Broadway theatre.",
+  strip:["theatre","theater"],
+  nope:{ "radio city":"Radio City isn't one of the 41 Broadway houses.", "radio city music hall":"Radio City isn't one of the 41 Broadway houses.", "apollo":"The Apollo is in Harlem and isn't a Broadway house.", "beacon":"The Beacon is a concert hall on the Upper West Side." },
+  a:[
+  [1,"Shubert",""],[2,"Gershwin",""],[2,"Majestic",""],[2,"Richard Rodgers","rodgers"],[2,"Winter Garden",""],[2,"Palace",""],[2,"New Amsterdam",""],
+  [2,"Minskoff",""],[2,"Broadway",""],[3,"Lyric",""],[3,"Imperial",""],[3,"Studio 54",""],[3,"St. James","saint james"],[3,"Booth",""],[3,"Belasco",""],
+  [3,"Lyceum",""],[3,"Music Box",""],[3,"Neil Simon",""],[3,"Nederlander",""],[3,"Marquis",""],[3,"Ethel Barrymore","barrymore"],
+  [3,"Eugene O'Neill","oneill"],[3,"Stephen Sondheim","sondheim"],[4,"Ambassador",""],[4,"Al Hirschfeld","hirschfeld"],[4,"August Wilson",""],
+  [4,"Lunt-Fontanne","lunt fontanne"],[4,"Longacre",""],[4,"Hudson",""],[4,"Walter Kerr","kerr"],[4,"Vivian Beaumont","beaumont|lincoln center"],
+  [4,"Circle in the Square",""],[4,"Broadhurst",""],[4,"Hayes","helen hayes"],[4,"James Earl Jones","cort"],[4,"Lena Horne","brooks atkinson"],
+  [5,"John Golden","golden"],[5,"Bernard B. Jacobs","jacobs|bernard jacobs"],[5,"Gerald Schoenfeld","schoenfeld"],[5,"Samuel J. Friedman","friedman|samuel friedman"],
+  [5,"Todd Haimes","american airlines|haimes"] ]},
+
+{ id:"museums", g:"museums", short:"Manhattan museums", prompt:"Name a museum in Manhattan.",
+  strip:["museum","of"],
+  nope:{ "brooklyn":"The Brooklyn Museum is in Brooklyn.", "transit":"The Transit Museum is in Downtown Brooklyn.", "new york transit":"The Transit Museum is in Downtown Brooklyn.", "moma ps1":"PS1 is in Long Island City.", "ps1":"PS1 is in Long Island City.", "moving image":"The Museum of the Moving Image is in Astoria.", "noguchi":"The Noguchi Museum is in Queens." },
+  a:[
+  [1,"The Met","metropolitan|metropolitan art|met art"],[1,"MoMA","modern art"],[1,"Guggenheim","solomon r guggenheim"],
+  [1,"American Museum of Natural History","natural history|amnh"],[2,"Whitney","whitney american art"],[2,"9/11 Memorial & Museum","9 11|911|9 11 memorial|september 11|national september 11 memorial"],
+  [2,"Intrepid Museum","intrepid sea air and space|intrepid sea air space"],[3,"The Frick Collection","frick"],[3,"New Museum",""],[3,"Tenement Museum","lower east side tenement"],
+  [3,"Museum of the City of New York","mcny|city new york"],[3,"Cooper Hewitt","cooper hewitt smithsonian design"],[3,"Morgan Library & Museum","morgan|morgan library"],
+  [3,"New-York Historical","new york historical society|ny historical|nyhs|historical society"],[3,"The Met Cloisters","cloisters"],[4,"Neue Galerie","neue"],
+  [4,"Jewish Museum",""],[4,"El Museo del Barrio","museo del barrio|el museo"],[4,"Museum of Arts and Design","mad"],[4,"Museum of Sex",""],
+  [4,"Museum of Jewish Heritage",""],[4,"National Museum of the American Indian","american indian"],[4,"Studio Museum in Harlem","studio|studio harlem"],
+  [4,"American Folk Art Museum","folk art"],[4,"Museum of Ice Cream",""],[4,"Madame Tussauds","madame tussaud|tussauds"],[4,"Children's Museum of Manhattan","cmom"],
+  [5,"International Center of Photography","icp"],[5,"Museum at FIT","fit"],[5,"Paley Center for Media","paley center|paley"],[5,"Poster House",""],
+  [5,"Museum of Chinese in America","moca"],[5,"Skyscraper Museum",""],[5,"Merchant's House Museum","merchant house"],[5,"Fraunces Tavern Museum","fraunces tavern"],
+  [5,"Spyscape",""],[5,"Museum of Broadway",""],[5,"The Drawing Center","drawing center"],[5,"Asia Society",""],[5,"Hispanic Society Museum","hispanic society"],
+  [5,"Dyckman Farmhouse",""],[5,"Morris-Jumel Mansion","morris jumel"],[5,"Mount Vernon Hotel Museum","mount vernon hotel"],[5,"Leslie-Lohman Museum","leslie lohman"],[5,"The Africa Center","africa center"] ]},
+
+{ id:"colleges", g:"colleges", short:"NYC colleges", prompt:"Name a college or university with a campus in New York City.",
+  suffix:["university","college"],
+  nope:{ "cuny":"CUNY is a system of 25 campuses. Name one of them.", "city university of new york":"CUNY is a system of 25 campuses. Name one of them.", "suny":"SUNY is a system. Name a campus inside the city.", "hofstra":"Hofstra is in Hempstead, on Long Island.", "stony brook":"Stony Brook is out in Suffolk County.", "rutgers":"Rutgers is in New Jersey.", "princeton":"Princeton is in New Jersey." },
+  a:[
+  [1,"Columbia",""],[1,"NYU","new york university"],[2,"Fordham",""],[2,"Juilliard","juilliard school"],[2,"Barnard",""],[2,"St. John's","saint johns"],
+  [3,"Hunter",""],[3,"Baruch",""],[3,"City College","ccny|city college of new york"],[3,"Brooklyn College","brooklyn"],[3,"Queens College","queens"],
+  [3,"The New School","new school|parsons|parsons school of design|mannes"],[3,"Pratt","pratt institute"],[3,"Cooper Union",""],[3,"FIT","fashion institute of technology"],[3,"Pace",""],
+  [4,"Yeshiva",""],[4,"Manhattan University","manhattan"],[4,"LIU Brooklyn","liu|long island university"],[4,"John Jay","john jay college of criminal justice"],
+  [4,"Lehman",""],[4,"Rockefeller University","rockefeller"],[4,"SVA","school of visual arts"],[4,"Cornell Tech","cornell|weill cornell"],[4,"Teachers College",""],[4,"BMCC","borough of manhattan community college"],
+  [5,"Wagner",""],[5,"Marymount Manhattan",""],[5,"Touro",""],[5,"Medgar Evers",""],[5,"York College","york"],[5,"College of Staten Island","csi"],
+  [5,"St. Francis College","st francis|saint francis"],[5,"St. Joseph's","st josephs|saint josephs"],[5,"Manhattan School of Music",""],[5,"Bank Street","bank street college of education"],
+  [5,"Union Theological Seminary","union theological"],[5,"Jewish Theological Seminary","jts"],[5,"SUNY Maritime","maritime|maritime college"],[5,"SUNY Downstate","downstate"],
+  [5,"Kingsborough","kingsborough community college"],[5,"LaGuardia Community College","laguardia"],[5,"Queensborough Community College","queensborough"],
+  [5,"Bronx Community College","bcc"],[5,"Hostos","hostos community college"],[5,"City Tech","new york city college of technology"],[5,"Guttman","guttman community college"],
+  [5,"Mount Saint Vincent","mount st vincent"],[5,"New York Law School",""],[5,"Icahn School of Medicine at Mount Sinai","mount sinai|icahn"] ]},
+
+{ id:"parks", g:"parks", short:"Manhattan parks", prompt:"Name a park in Manhattan.",
+  strip:["park"],
+  nope:{ "prospect":"Prospect Park is in Brooklyn.", "madison square garden":"Madison Square Garden is an arena. Madison Square Park counts.", "flushing meadows":"Flushing Meadows is in Queens.", "van cortlandt":"Van Cortlandt Park is in the Bronx." },
+  a:[
+  [1,"Central Park",""],[1,"Bryant Park",""],[1,"Washington Square Park","washington sq"],[1,"The High Line","highline"],[2,"The Battery","battery"],
+  [2,"Madison Square Park","madison sq"],[2,"Union Square Park","union sq"],[2,"Riverside Park",""],[3,"Tompkins Square Park","tompkins|tompkins sq"],
+  [3,"Hudson River Park",""],[3,"Fort Tryon Park","ft tryon"],[3,"Morningside Park",""],[3,"Gramercy Park",""],[3,"Little Island",""],[3,"Zuccotti Park",""],
+  [4,"Inwood Hill Park","inwood"],[4,"Marcus Garvey Park","mount morris"],[4,"Carl Schurz Park","carl schurz"],[4,"City Hall Park",""],[4,"East River Park","john v lindsay east river"],
+  [4,"Columbus Park",""],[4,"Highbridge Park","high bridge"],[4,"Randall's Island Park","randalls island|randalls"],[4,"Bowling Green",""],[4,"Riverbank State Park","riverbank"],
+  [5,"Stuyvesant Square","stuyvesant sq"],[5,"Sara D. Roosevelt Park","sara roosevelt|sdr"],[5,"Seward Park",""],[5,"St. Nicholas Park","saint nicholas"],
+  [5,"Jackie Robinson Park",""],[5,"Fort Washington Park","ft washington"],[5,"Thomas Jefferson Park",""],[5,"Paley Park",""],[5,"Greenacre Park",""],
+  [5,"Abingdon Square","abingdon sq"],[5,"Hamilton Fish Park",""],[5,"Corlears Hook Park","corlears"],[5,"Rockefeller Park","nelson a rockefeller"],[5,"Teardrop Park",""],
+  [5,"Washington Market Park",""],[5,"Sakura Park",""],[5,"Isham Park",""],[5,"Bennett Park",""],[5,"J. Hood Wright Park","hood wright"] ]},
+
+{ id:"towers", g:"towers", short:"Manhattan skyscrapers", prompt:"Name a Manhattan skyscraper.",
+  strip:["building","tower"],
+  nope:{ "brooklyn":"The Brooklyn Tower is across the river.", "twin towers":"The Twin Towers are gone. Name one standing today.", "statue of liberty":"Tall, but not a skyscraper." },
+  a:[
+  [1,"Empire State Building",""],[1,"One World Trade Center","1 wtc|1 world trade|freedom|world trade center|wtc"],[1,"Chrysler Building",""],
+  [2,"30 Rockefeller Plaza","30 rock|rockefeller center|comcast|ge|rca|top of the rock"],[2,"Flatiron Building","fuller"],[3,"Woolworth Building",""],
+  [3,"One Vanderbilt","vanderbilt|summit"],[3,"Central Park Tower",""],[3,"432 Park Avenue","432 park"],[3,"MetLife Building","met life|pan am"],
+  [3,"30 Hudson Yards","edge|hudson yards"],[3,"Trump Tower",""],[4,"Steinway Tower","111 west 57|111 w 57|111 west 57 street"],[4,"One57","1 57|157"],
+  [4,"Bank of America Tower","1 bryant park"],[4,"Citigroup Center","citicorp|citicorp center|601 lexington|citigroup"],[4,"Seagram Building",""],
+  [4,"40 Wall Street","40 wall"],[4,"New York Times Building","nyt|times"],[4,"Hearst Tower",""],[4,"270 Park Avenue","270 park|jpmorgan|jpmorgan chase|chase"],
+  [4,"Deutsche Bank Center","time warner center|time warner"],[5,"Lever House",""],[5,"70 Pine Street","70 pine"],[5,"8 Spruce Street","8 spruce|new york by gehry|gehry"],
+  [5,"One Manhattan West","1 manhattan west|manhattan west"],[5,"3 World Trade Center","3 wtc|3 world trade"],[5,"4 World Trade Center","4 wtc|4 world trade"],
+  [5,"7 World Trade Center","7 wtc|7 world trade"],[5,"53W53","53 west 53|moma"],[5,"220 Central Park South","220 cps"],[5,"28 Liberty Street","28 liberty|1 chase manhattan plaza"],
+  [5,"American Radiator Building","bryant park hotel"],[5,"Chanin Building",""],[5,"Lipstick Building","885 3 avenue"],[5,"550 Madison Avenue","550 madison|sony|at and t|att"],
+  [5,"The Spiral","spiral"],[5,"50 Hudson Yards",""],[5,"One Penn Plaza","1 penn|penn 1"],[5,"Paramount Building",""] ]},
+
+{ id:"downtown", g:"hoods", short:"Below 14th Street", prompt:"Name a Manhattan neighborhood south of 14th Street.",
+  nope:{ "chelsea":"Chelsea starts at 14th Street and runs north.", "stuyvesant town":"Stuy Town sits just north of 14th.", "stuy town":"Stuy Town sits just north of 14th.", "gramercy":"Gramercy is north of 14th.", "flatiron":"Flatiron is north of 14th.", "union square":"Union Square sits on 14th and runs north.", "dumbo":"DUMBO is across the river in Brooklyn." },
+  a:[
+  [1,"SoHo",""],[1,"Tribeca",""],[1,"Chinatown",""],[1,"Greenwich Village","village|greenwich"],[1,"East Village",""],[1,"West Village",""],
+  [1,"Lower East Side","les"],[1,"Financial District","fidi|wall street"],[2,"Little Italy",""],[2,"Meatpacking District","meatpacking|meat packing|meat packing district"],
+  [3,"NoHo",""],[3,"Nolita",""],[3,"Battery Park City","bpc"],[3,"Alphabet City",""],[3,"The Bowery","bowery"],[3,"South Street Seaport","seaport|seaport district"],
+  [4,"Two Bridges",""],[4,"Civic Center",""],[4,"Hudson Square",""],[4,"Dimes Square",""],[5,"Cooper Square",""],[5,"South Village",""],[5,"Loisaida",""],[5,"Little Ukraine",""] ]},
+
+{ id:"queens", g:"hoods", short:"Queens neighborhoods", prompt:"Name a neighborhood in Queens.",
+  nope:{ "williamsburg":"Williamsburg is in Brooklyn.", "bushwick":"Bushwick is in Brooklyn. Ridgewood is its Queens neighbor.", "greenpoint":"Greenpoint is in Brooklyn." },
+  a:[
+  [1,"Astoria",""],[1,"Flushing",""],[1,"Long Island City","lic"],[1,"Jamaica",""],[2,"Forest Hills",""],[2,"Jackson Heights",""],[2,"Sunnyside",""],
+  [2,"Ridgewood",""],[2,"The Rockaways","rockaway|rockaways"],[2,"Corona",""],[2,"Elmhurst",""],[2,"Woodside",""],[3,"Bayside",""],[3,"Rego Park",""],
+  [3,"Kew Gardens",""],[3,"Howard Beach",""],[3,"Ozone Park",""],[3,"Maspeth",""],[3,"Middle Village",""],[3,"Richmond Hill",""],[3,"Far Rockaway",""],[3,"Rockaway Beach",""],
+  [4,"Glendale",""],[4,"Woodhaven",""],[4,"Whitestone",""],[4,"College Point",""],[4,"Douglaston",""],[4,"Little Neck",""],[4,"Fresh Meadows",""],
+  [4,"Jamaica Estates",""],[4,"Hollis",""],[4,"St. Albans","saint albans"],[4,"Queens Village",""],[4,"East Elmhurst",""],[4,"Hunters Point",""],
+  [4,"Breezy Point",""],[4,"South Ozone Park",""],[4,"South Jamaica",""],[4,"Forest Hills Gardens",""],[4,"Willets Point",""],[4,"Rockaway Park",""],[4,"Ditmars","ditmars steinway|steinway"],
+  [5,"Laurelton",""],[5,"Rosedale",""],[5,"Springfield Gardens",""],[5,"Cambria Heights",""],[5,"Bellerose",""],[5,"Glen Oaks",""],[5,"Floral Park",""],
+  [5,"Briarwood",""],[5,"Kew Gardens Hills",""],[5,"Auburndale",""],[5,"Broad Channel",""],[5,"Arverne",""],[5,"Belle Harbor",""],[5,"Neponsit",""],
+  [5,"Hillcrest",""],[5,"Pomonok",""],[5,"Utopia",""],[5,"Oakland Gardens",""],[5,"Bay Terrace",""],[5,"Malba",""],[5,"Beechhurst",""],[5,"Lindenwood",""],
+  [5,"Hamilton Beach",""],[5,"Edgemere",""],[5,"Blissville",""],[5,"Dutch Kills",""],[5,"Ravenswood",""],[5,"Jamaica Hills",""],[5,"Holliswood",""],[5,"Rochdale","rochdale village"],[5,"Addisleigh Park",""] ]},
+
+{ id:"brooklyn", g:"hoods", short:"Brooklyn neighborhoods", prompt:"Name a neighborhood in Brooklyn.",
+  nope:{ "ridgewood":"Ridgewood is just over the line in Queens.", "astoria":"Astoria is in Queens.", "long island city":"Long Island City is in Queens." },
+  a:[
+  [1,"Williamsburg",""],[1,"Bushwick",""],[1,"DUMBO",""],[1,"Park Slope",""],[1,"Brooklyn Heights",""],[1,"Bedford-Stuyvesant","bed stuy|bedstuy|bedford stuyvesant"],[1,"Coney Island",""],
+  [2,"Greenpoint",""],[2,"Crown Heights",""],[2,"Bay Ridge",""],[2,"Flatbush",""],[2,"Red Hook",""],[2,"Fort Greene","ft greene"],[2,"Brighton Beach",""],
+  [3,"Cobble Hill",""],[3,"Carroll Gardens",""],[3,"Boerum Hill",""],[3,"Prospect Heights",""],[3,"Clinton Hill",""],[3,"Sunset Park",""],[3,"Sheepshead Bay",""],
+  [3,"Bensonhurst",""],[3,"Canarsie",""],[3,"East New York",""],[3,"Brownsville",""],[3,"Gowanus",""],[3,"Downtown Brooklyn","downtown"],[3,"Borough Park","boro park"],
+  [4,"Windsor Terrace",""],[4,"Kensington",""],[4,"Midwood",""],[4,"Dyker Heights",""],[4,"Gravesend",""],[4,"Marine Park",""],[4,"Flatlands",""],[4,"East Flatbush",""],
+  [4,"Prospect Lefferts Gardens","plg|lefferts gardens"],[4,"Ditmas Park",""],[4,"Navy Yard","brooklyn navy yard"],[4,"East Williamsburg",""],
+  [5,"Bath Beach",""],[5,"Mill Basin",""],[5,"Bergen Beach",""],[5,"Vinegar Hill",""],[5,"Cypress Hills",""],[5,"Ocean Hill",""],[5,"Gerritsen Beach",""],
+  [5,"Manhattan Beach",""],[5,"Sea Gate",""],[5,"Greenwood Heights",""],[5,"Columbia Street Waterfront","columbia waterfront"],[5,"Prospect Park South",""],
+  [5,"Spring Creek","starrett city"],[5,"Fort Hamilton","ft hamilton"],[5,"Homecrest",""],[5,"Weeksville",""],[5,"Stuyvesant Heights",""],[5,"City Line",""],
+  [5,"New Lots",""],[5,"Wingate",""],[5,"Remsen Village",""],[5,"Fiske Terrace",""] ]},
+
+{ id:"bronx", g:"hoods", short:"Bronx neighborhoods", prompt:"Name a neighborhood in the Bronx.",
+  nope:{ "marble hill":"Marble Hill sits on the mainland but legally belongs to Manhattan.", "inwood":"Inwood is the top of Manhattan.", "yonkers":"Yonkers is its own city, north of the line." },
+  a:[
+  [1,"Riverdale",""],[2,"Fordham",""],[2,"South Bronx",""],[2,"Mott Haven",""],[2,"Hunts Point",""],[2,"City Island",""],
+  [3,"Co-op City","coop city"],[3,"Pelham Bay",""],[3,"Throgs Neck","throggs neck"],[3,"Morris Park",""],[3,"Kingsbridge",""],[3,"Belmont","arthur avenue"],
+  [3,"Parkchester",""],[3,"Soundview",""],[3,"Tremont","east tremont"],[3,"Highbridge","high bridge"],[3,"Concourse","grand concourse"],
+  [4,"Morrisania",""],[4,"Norwood",""],[4,"Bedford Park",""],[4,"Wakefield",""],[4,"Woodlawn","woodlawn heights"],[4,"Williamsbridge",""],[4,"Baychester",""],
+  [4,"Castle Hill",""],[4,"Melrose",""],[4,"Longwood",""],[4,"Port Morris",""],[4,"University Heights",""],[4,"Morris Heights",""],[4,"Fieldston",""],
+  [4,"Spuyten Duyvil",""],[4,"West Farms",""],[4,"Westchester Square",""],[4,"Pelham Parkway",""],
+  [5,"Country Club",""],[5,"Schuylerville",""],[5,"Edenwald",""],[5,"Eastchester",""],[5,"Van Nest",""],[5,"Clason Point",""],[5,"Unionport",""],
+  [5,"Pelham Gardens",""],[5,"Allerton",""],[5,"Crotona Park East",""],[5,"Claremont","claremont village"],[5,"Mount Hope",""],[5,"Mount Eden",""],
+  [5,"Kingsbridge Heights",""],[5,"Edgewater Park",""],[5,"Silver Beach",""],[5,"Harding Park",""],[5,"Foxhurst",""],[5,"Bronxdale",""],[5,"Olinville",""] ]},
+
+{ id:"staten", g:"hoods", short:"Staten Island neighborhoods", prompt:"Name a neighborhood on Staten Island.",
+  a:[
+  [1,"St. George","saint george"],[2,"Tottenville",""],[3,"Stapleton",""],[3,"Great Kills",""],[3,"New Dorp",""],[3,"Todt Hill",""],[3,"South Beach",""],
+  [4,"Port Richmond",""],[4,"Tompkinsville",""],[4,"West Brighton","west new brighton"],[4,"Mariners Harbor",""],[4,"Rosebank",""],[4,"Midland Beach",""],
+  [4,"Eltingville",""],[4,"Willowbrook",""],[4,"Dongan Hills",""],[4,"Richmondtown","richmond town"],[4,"New Springville",""],[4,"New Brighton",""],
+  [4,"Fort Wadsworth","ft wadsworth"],[4,"Park Hill",""],[4,"Livingston","snug harbor"],
+  [5,"Annadale",""],[5,"Huguenot",""],[5,"Princes Bay","prince bay"],[5,"Rossville",""],[5,"Charleston",""],[5,"Travis",""],[5,"Bulls Head",""],
+  [5,"Castleton Corners",""],[5,"Westerleigh",""],[5,"Grymes Hill",""],[5,"Emerson Hill",""],[5,"Grant City",""],[5,"Oakwood",""],[5,"Arden Heights",""],
+  [5,"Woodrow",""],[5,"Pleasant Plains",""],[5,"Clifton",""],[5,"Arrochar",""],[5,"Grasmere",""],[5,"Concord",""],[5,"Sunnyside",""],[5,"Silver Lake",""],
+  [5,"Graniteville",""],[5,"Elm Park",""],[5,"Arlington",""],[5,"Bloomfield",""],[5,"Chelsea",""],[5,"Bay Terrace",""],[5,"Shore Acres",""],
+  [5,"Meiers Corners",""],[5,"Heartland Village",""],[5,"Lighthouse Hill",""],[5,"Egbertville",""],[5,"Randall Manor",""] ]}
+];
+
+/* ---------- matching ---------- */
+const WORDNUM = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
+function norm(s, strip) {
+  let t = String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ")
+    .replace(/['’`.]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  t = t.map(w => { const m = w.match(/^(\d+)(st|nd|rd|th)$/); if (m) return m[1]; return WORDNUM[w] != null ? String(WORDNUM[w]) : w; });
+  return t.filter(w => w !== "the" && !(strip && strip.has(w))).join(" ");
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur; }
+  return prev[n];
+}
+const digits = s => (s.match(/\d+/g) || []).sort().join(",");
+function index(cat) {
+  if (cat._ix) return cat._ix;
+  const strip = new Set(cat.strip || []), keys = new Map(), clashes = [];
+  const add = (k, i) => { if (!k) return; if (keys.has(k) && keys.get(k) !== i) clashes.push(k); else keys.set(k, i); };
+  cat.a.forEach((row, i) => [row[1]].concat(row[2] ? row[2].split("|") : []).forEach(name => {
+    const k = norm(name, strip); add(k, i); (cat.suffix || []).forEach(sx => add(k + " " + sx, i)); }));
+  const nope = new Map(); Object.entries(cat.nope || {}).forEach(([k, v]) => nope.set(norm(k, strip), v));
+  return cat._ix = { strip, keys, nope, clashes };
+}
+function judge(cat, input) {
+  const ix = index(cat), k = norm(input, ix.strip);
+  if (!k) return { ok: false, msg: "Type an answer first." };
+  if (ix.keys.has(k)) return { ok: true, i: ix.keys.get(k) };
+  if (ix.nope.has(k)) return { ok: false, msg: ix.nope.get(k) };
+  if (k.length >= 5) {
+    const max = k.length >= 8 ? 2 : 1, dk = digits(k); let best = max + 1, hit = -1, tie = false;
+    for (const [key, i] of ix.keys) {
+      if (Math.abs(key.length - k.length) > max || digits(key) !== dk) continue;
+      const d = lev(k, key);
+      if (d < best) { best = d; hit = i; tie = false; } else if (d === best && i !== hit) tie = true;
+    }
+    if (hit >= 0 && best <= max && !tie) return { ok: true, i: hit };
+  }
+  return { ok: false, msg: "Not on the map. Try another." };
+}
+
+/* ---------- daily draw ---------- */
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function draw(seedStr) {
+  const r = rng(hash(seedStr)), groups = {};
+  CATS.forEach(c => (groups[c.g] = groups[c.g] || []).push(c));
+  const names = Object.keys(groups);
+  for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+  return names.slice(0, 5).map(g => groups[g][Math.floor(r() * groups[g].length)].id);
+}
+const byId = id => CATS.find(c => c.id === id);
+function todayKey() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function niceDate(key) { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); }
+
+/* ---------- game ---------- */
+const SECONDS = 30;
+const TIER = ["", "The answer everyone gives", "Rush-hour pick", "Solid local stop", "Deep in the boroughs", "End of the line"];
+const RANKS = [
+  [22, "Lifer", "You remember when the fare was a token."],
+  [17, "Local", "You give directions without looking up."],
+  [12, "Commuter", "You know which car lines up with the stairs."],
+  [7, "Transplant", "Two years in. You have opinions about bagels now."],
+  [0, "Tourist", "You stopped at the top of the subway stairs to check the map."]];
+const KEY = "laststop.v1";
+let S = null, tick = null, deadline = 0, lastSec = -1;
+const hasDom = typeof document !== "undefined";
+const app = hasDom ? document.getElementById("app") : null;
+const calm = hasDom && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+const total = () => S.results.reduce((n, r) => n + r.pts, 0);
+const stops = n => n + (n === 1 ? " stop" : " stops");
+
+/* ---------- sound: small synth tones, no files ---------- */
+let AC = null, soundOn = true;
+try { soundOn = localStorage.getItem("laststop.sound") !== "off"; } catch (e) {}
+function tone(f, at, dur, type, gain) {
+  if (!soundOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain || 0.12, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.03);
+  } catch (e) {}
+}
+const sfx = {
+  chime() { tone(659, 0, 0.3); tone(523, 0.22, 0.45); },
+  stop(k) { tone(330 * Math.pow(1.189, k), 0, 0.18, "triangle", 0.11); },
+  buzz() { tone(140, 0, 0.2, "square", 0.045); },
+  tick() { tone(990, 0, 0.05, "square", 0.025); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.34, "triangle", 0.1)); }
+};
+function paintSound() { const b = $("snd"); b.setAttribute("aria-pressed", String(soundOn)); $("sndtxt").textContent = soundOn ? "Sound on" : "Sound off"; }
+
+/* ---------- art ---------- */
+function buildSky() {
+  const r = rng(hash("laststop-skyline-2")), R = (a, b) => a + r() * (b - a), f = n => n.toFixed(1), o = [];
+  o.push('<g class="stars">');
+  for (let i = 0; i < 80; i++) o.push('<circle class="star" cx="' + f(R(0, 1600)) + '" cy="' + f(R(4, 130)) + '" r="' + f(R(0.5, 1.3)) + '" style="animation-delay:-' + f(R(0, 4)) + 's"/>');
+  o.push('</g><circle class="orb" cx="968" cy="48" r="17"/><g class="clouds">');
+  [[250, 44, 1], [610, 30, 0.8], [1060, 64, 1.1], [1350, 36, 0.9], [760, 26, 0.6]].forEach(([x, y, s], i) =>
+    o.push('<g class="cloud" style="animation-delay:-' + i * 7 + 's"><ellipse cx="' + x + '" cy="' + y + '" rx="' + f(28 * s) + '" ry="' + f(8 * s) + '"/><ellipse cx="' + f(x + 16 * s) + '" cy="' + f(y - 6 * s) + '" rx="' + f(17 * s) + '" ry="' + f(9 * s) + '"/><ellipse cx="' + f(x - 15 * s) + '" cy="' + f(y + 2 * s) + '" rx="' + f(16 * s) + '" ry="' + f(6 * s) + '"/></g>'));
+  o.push('</g><path class="birds" d="M0 60q4-5 8 0q4-5 8 0M24 50q3-4 6 0q3-4 6 0M15 72q3-4 6 0q3-4 6 0"/>');
+  const rect = (c, x, y, w, h) => '<rect class="' + c + '" x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '"/>';
+  let x = -10;
+  while (x < 1600) { const w = R(26, 62), h = R(46, 120); o.push(rect("b0", x, 196 - h, w, h + 34)); x += w + R(-2, 6); }
+  // suspension bridge
+  o.push(rect("b1", 625, 118, 10, 112), rect("b1", 695, 118, 10, 112), rect("b1", 592, 168, 146, 4));
+  o.push('<path class="l1" d="M592 168Q614 166 630 120Q665 196 700 120Q716 166 738 168"/>');
+  for (let sx = 637; sx < 696; sx += 6) { const t = (sx - 630) / 70, y = (1 - t) * (1 - t) * 120 + 2 * (1 - t) * t * 196 + t * t * 120; o.push('<path class="l1 thin" d="M' + sx + " " + f(y) + 'V168"/>'); }
+  for (let sx = 598; sx < 628; sx += 6) { const t = (sx - 592) / 38; o.push('<path class="l1 thin" d="M' + sx + " " + f(168 - t * t * 44) + 'V168"/>'); }
+  for (let sx = 708; sx < 736; sx += 6) { const t = (738 - sx) / 38; o.push('<path class="l1 thin" d="M' + sx + " " + f(168 - t * t * 44) + 'V168"/>'); }
+  // three towers people will recognise, drawn as plain silhouettes
+  o.push('<polygon class="b1" points="752,230 757,62 773,62 778,230"/><path class="l1" d="M765 62V24"/>');
+  o.push(rect("b1", 806, 104, 48, 126), rect("b1", 813, 78, 34, 26), rect("b1", 820, 56, 20, 22), rect("b1", 826, 42, 8, 14), '<path class="l1" d="M830 42V10"/>', rect("crown", 820, 56, 20, 4), rect("crown", 813, 78, 34, 3));
+  o.push(rect("b1", 900, 92, 30, 138), '<polygon class="b1" points="900,92 903,78 906,66 909,56 912,46 915,26 918,46 921,56 924,66 927,78 930,92"/><path class="l1" d="M915 26V6"/>',
+    '<polygon class="crown" points="910,78 915,68 920,78"/><polygon class="crown" points="911.5,63 915,55 918.5,63"/><polygon class="crown" points="913,50 915,44 917,50"/>');
+  x = -10;
+  while (x < 1600) { const w = R(30, 68), h = R(50, 128); if (x + w > 584 && x < 950) { x = 950; continue; } o.push(rect("b1", x, 196 - h, w, h + 34)); x += w + R(0, 5); }
+  x = -10;
+  while (x < 1600) {
+    const w = R(34, 84), mid = x + w > 590 && x < 945, h = mid ? R(22, 46) : R(30, 86), top = 196 - h;
+    o.push(rect("b2", x, top, w, h + 34));
+    for (let wx = x + 5; wx < x + w - 6; wx += 7.5) for (let wy = top + 6; wy < 176; wy += 9)
+      if (r() < 0.42) o.push('<rect class="w' + (r() < 0.14 ? ' tw" style="animation-delay:-' + f(R(0, 7)) + "s" : "") + '" x="' + f(wx) + '" y="' + f(wy) + '" width="3.4" height="4.6"/>');
+    if (w > 46 && r() < 0.34) { const tx = x + R(8, w - 22); o.push(rect("b2", tx, top - 14, 12, 10), '<polygon class="b2" points="' + f(tx - 1) + "," + f(top - 14) + " " + f(tx + 6) + "," + f(top - 20) + " " + f(tx + 13) + "," + f(top - 14) + '"/>', rect("b2", tx + 1, top - 4, 1.2, 4), rect("b2", tx + 9.8, top - 4, 1.2, 4)); }
+    x += w + R(0, 3);
+  }
+  o.push(rect("girder", 0, 226, 1600, 4));
+  const cab = c => '<g class="cab' + c + '"><rect class="cabb" x="0" y="221.2" width="15" height="4.2" rx="1"/><rect class="cabb" x="3.8" y="218.4" width="7.6" height="3.6" rx="1"/><rect class="cabw" x="4.8" y="219.1" width="5.6" height="2.2"/><circle class="cabw" cx="3.6" cy="226" r="1.5"/><circle class="cabw" cx="11.4" cy="226" r="1.5"/></g>';
+  o.push(cab(""), cab(" b"));
+  o.push(rect("girder", 0, 196, 1600, 5));
+  for (let px = 20; px < 1600; px += 96) o.push(rect("girder", px, 201, 5, 29));
+  o.push('<g class="el">');
+  for (let i = 0; i < 5; i++) { const cx = i * 63;
+    o.push('<rect class="tb" x="' + cx + '" y="180" width="60" height="16" rx="3"/>', rect("tw2", cx + 4, 183, 52, 6), rect("td", cx + 18, 182, 1.2, 13), rect("td", cx + 40.8, 182, 1.2, 13), rect("ts", cx, 192.2, 60, 1.6)); }
+  o.push('<circle class="w" cx="310" cy="190" r="1.8"/></g>');
+  $("skyline").innerHTML = o.join("");
+}
+function pigeon() {
+  return '<div class="perch" id="perch" aria-hidden="true"><svg viewBox="0 0 64 54">' +
+    '<path d="M27 43v8m-3 0h6M34 43v8m-3 0h6" stroke="var(--pg-leg)" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+    '<polygon points="14,28 1,24 3,36 14,36" fill="var(--pg-wing)"/><ellipse cx="29" cy="32" rx="18" ry="12" fill="var(--pg-body)"/>' +
+    '<ellipse cx="25" cy="31" rx="12" ry="7.5" fill="var(--pg-wing)"/><path d="M17 30l14 4M19 34l12 3" stroke="var(--glass)" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+    '<g class="head"><polygon points="37,34 40,14 51,16 47,36" fill="var(--pg-body)"/><ellipse cx="43" cy="28" rx="5.5" ry="6" fill="var(--pg-neck)"/><circle cx="46" cy="15" r="8.5" fill="var(--pg-body)"/>' +
+    '<polygon points="53,13 62,16 53,19" fill="var(--pg-beak)"/><circle cx="48" cy="14" r="2.6" fill="#f08a2c"/><circle cx="48.4" cy="14" r="1.2" fill="#15171a"/><rect class="lid" x="45" y="11" width="6" height="6" rx="3" fill="var(--pg-body)"/>' +
+    '<path d="M38 9.5q8-8 16-1l4 .8v2.4H38z" fill="var(--pg-cap)"/><rect x="38" y="9" width="17" height="2.4" fill="var(--taxi)"/></g></svg></div>';
+}
+function carSvg(n) {
+  return '<svg viewBox="0 0 64 30" aria-hidden="true"><rect class="cb" x="1" y="3" width="62" height="19" rx="5"/><rect class="cw" x="6" y="7" width="9" height="7" rx="1.5"/><rect class="cw" x="18" y="7" width="9" height="7" rx="1.5"/><rect class="cw" x="30" y="7" width="9" height="7" rx="1.5"/>' +
+    '<rect class="cw" x="54" y="7" width="6" height="8" rx="1.5"/><circle class="cs" cx="47" cy="11" r="5.5"/><text x="47" y="14.2" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="8.5" fill="var(--bullet-ink)">' + n + '</text>' +
+    '<rect class="cs" x="1" y="17.5" width="62" height="2"/><circle class="cwh" cx="14" cy="24.5" r="3.5"/><circle class="cwh" cx="50" cy="24.5" r="3.5"/><circle cx="61" cy="18" r="1.3" fill="var(--taxi)"/></svg>';
+}
+function confetti(n) {
+  if (calm) return;
+  const box = document.createElement("div"); box.className = "confetti"; let h = "";
+  for (let i = 0; i < n; i++) { const s = 8 + Math.random() * 12;
+    h += '<i class="c' + (1 + i % 5) + '" style="left:' + (Math.random() * 100).toFixed(1) + "%;width:" + s.toFixed(0) + "px;height:" + s.toFixed(0) + "px;animation-duration:" + (1.8 + Math.random() * 1.8).toFixed(2) + "s;animation-delay:" + (Math.random() * 0.7).toFixed(2) + 's"></i>'; }
+  box.innerHTML = h; document.body.appendChild(box); setTimeout(() => box.remove(), 4600);
+}
+/* close the car doors, swap the screen behind them, open again */
+function through(fn) {
+  const d = $("doors");
+  if (calm || !d) { fn(); window.scrollTo(0, 0); return; }
+  d.classList.add("shut"); sfx.chime();
+  setTimeout(() => { fn(); window.scrollTo(0, 0); setTimeout(() => d.classList.remove("shut"), 140); }, 330);
+}
+function mood(cls) { const p = $("perch"); if (!p) return; p.classList.remove("no", "hop"); void p.offsetWidth; p.classList.add(cls); }
+function scene() { document.body.classList.toggle("playing", S.phase === "play" || S.phase === "reveal"); }
+
+function tracker(hide) {
+  return '<div class="tracker" id="tracker" aria-label="Progress across five lines">' + S.cats.map((id, i) => {
+    const r = i === hide ? null : S.results[i], state = r ? "done" : (i === S.round && S.phase !== "intro" ? "now" : "todo");
+    return '<div class="leg c' + (i + 1) + " " + state + '"><span class="bullet">' + (i + 1) + '</span><span class="pts">' + (r ? "+" + r.pts : "") + "</span></div>";
+  }).join("") + "</div>";
+}
+const pips = (n, cls) => '<span class="pips ' + (cls || "") + '" aria-label="' + stops(n) + '">' + [1, 2, 3, 4, 5].map(k => '<i class="' + (k <= n ? "on" : "") + '" style="animation-delay:' + (k * 0.07).toFixed(2) + 's"></i>').join("") + "</span>";
+
+function intro() {
+  S.phase = "intro"; scene();
+  app.innerHTML =
+    '<header class="tablet">' + pigeon() + '<div class="tablet-in"><p class="tab-sub">New York City trivia</p><h1 class="tiles">Last Stop</h1><p class="tab-sub">' + esc(niceDate(S.dateKey)) + '</p></div></header>' +
+    '<p class="lede">Five prompts about the city. The less obvious your answer, the farther the train takes you.</p>' +
+    '<button class="btn go" id="start" type="button">Start today\'s ride</button>' +
+    '<section class="card"><h2>How a ride works</h2><ul class="rules">' +
+    '<li><span class="bullet sm c1">1</span><span>Each prompt asks you to name one thing in New York that fits. You get ' + SECONDS + ' seconds.</span></li>' +
+    '<li><span class="bullet sm c2">2</span><span>Any correct answer counts. It earns 1 stop if everyone would say it and up to 5 if almost nobody would.</span></li>' +
+    '<li><span class="bullet sm c3">3</span><span>A wrong guess costs only time, so keep trying. If the clock runs out, the train stays put.</span></li></ul></section>' +
+    '<section class="card"><h2>Example: name a street in the Financial District</h2><ul class="ladder">' +
+    [["Wall Street", 1], ["Broad Street", 2], ["Maiden Lane", 3], ["Stone Street", 4], ["Gold Street", 5]].map(([s, n]) => '<li class="c' + n + '"><span>' + s + "</span>" + pips(n) + "</li>").join("") + '</ul>' +
+    '<p class="note">Stop values are an editorial call on how well known each answer is. They are not measured from players.</p></section>';
+  $("start").onclick = () => through(() => { S.round = 0; play(); });
+}
+
+function signHead(cat, n) {
+  return '<section class="sign c' + n + '">' + pigeon() + '<div class="eyebrow"><span class="bullet sm">' + n + '</span>Line ' + n + ' of 5</div><h1 class="prompt">' + esc(cat.prompt) + '</h1></section>';
+}
+function play(resumeMs) {
+  S.phase = "play"; scene();
+  const cat = byId(S.cats[S.round]), n = S.round + 1;
+  app.innerHTML = signHead(cat, n) +
+    '<section class="card c' + n + '"><div class="led" id="clock"><span class="led-txt">Doors close in</span><span class="led-num" id="secs">' + SECONDS + '</span><div class="led-bar" id="ledbar">' + "<i class=\"on\"></i>".repeat(SECONDS) + '</div></div>' +
+    '<form class="answer" id="form" autocomplete="off"><input id="guess" type="text" aria-label="Your answer" placeholder="Type an answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
+    '<button class="btn" type="submit">Lock in</button></form><p class="feedback" id="feedback" role="status"></p></section>' + tracker();
+  const form = $("form"), guess = $("guess"), fb = $("feedback");
+  form.onsubmit = e => {
+    e.preventDefault();
+    const res = judge(cat, guess.value);
+    if (res.ok) return lock(res.i);
+    fb.textContent = res.msg; guess.select(); sfx.buzz(); mood("no");
+    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+  };
+  try { guess.focus({ preventScroll: true }); } catch (e) {}
+  deadline = Date.now() + (resumeMs || SECONDS * 1000 + (calm ? 0 : 450)); lastSec = -1;
+  clearInterval(tick); tick = setInterval(clock, 100); clock();
+}
+function clock() {
+  const left = Math.max(0, deadline - Date.now()); S.leftMs = left;
+  const box = $("clock"); if (!box) return clearInterval(tick);
+  const sec = Math.min(SECONDS, Math.ceil(left / 1000));
+  if (sec !== lastSec) {
+    lastSec = sec; $("secs").textContent = sec; box.classList.toggle("low", sec <= 8);
+    const cells = $("ledbar").children; for (let i = 0; i < cells.length; i++) cells[i].className = i < sec ? "on" : "";
+    if (sec <= 5 && sec > 0) sfx.tick();
+  }
+  if (left <= 0) lock(-1);
+}
+function lock(i) {
+  clearInterval(tick);
+  const cat = byId(S.cats[S.round]);
+  S.results[S.round] = i < 0 ? { pts: 0, name: null } : { pts: cat.a[i][0], name: cat.a[i][1] };
+  reveal(true);
+}
+function sample(cat, tier, n, skip) {
+  const pool = cat.a.filter(r => r[0] === tier && r[1] !== skip).map(r => r[1]), r = rng(hash(S.dateKey + cat.id + S.mode));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+function reveal(animate) {
+  S.phase = "reveal"; scene();
+  const cat = byId(S.cats[S.round]), r = S.results[S.round], n = S.round + 1, last = S.round === 4, live = animate && !calm;
+  const far = sample(cat, 5, 4, r.name), common = cat.a.filter(x => x[0] === 1).map(x => x[1]).slice(0, 3);
+  app.innerHTML = signHead(cat, n) +
+    '<section class="card c' + n + '"><div class="ride' + (r.name ? "" : " held") + '" id="ride"><div class="rail"><b id="railfill"></b></div>' +
+    [0, 1, 2, 3, 4, 5].map(k => '<i class="node" style="left:' + k * 20 + '%"></i><span class="lab" style="left:' + k * 20 + '%">' + (k ? k : "Start") + "</span>").join("") +
+    '<div class="car" id="car">' + carSvg(n) + '</div></div>' +
+    '<div class="gain"><span class="big" id="big">+0</span><span class="what">' + (r.name ? esc(r.name) : "Time ran out") + '</span></div>' +
+    '<p class="verdict' + (live ? " wait" : "") + '" id="verdict">' + (r.name ? TIER[r.pts] + ". You rode " + stops(r.pts) + "." : "The train held at the platform.") + '</p>' +
+    '<dl class="kv">' + (r.pts < 5 ? '<div><dt>Worth 5 stops</dt><dd>' + esc(far.join(", ")) + '</dd></div>' : '') +
+    '<div><dt>Worth 1 stop</dt><dd>' + esc(common.join(", ")) + '</dd></div>' +
+    '<div><dt>On the map</dt><dd>' + cat.a.length + ' accepted answers</dd></div></dl>' +
+    '<button class="btn" id="next" type="button">' + (last ? "See where you ended up" : "Next line") + '</button></section>' + tracker(live ? S.round : -1);
+  const nodes = app.querySelectorAll(".ride .node"), at = k => {
+    $("car").style.left = k * 20 + "%"; $("railfill").style.width = k * 20 + "%"; $("big").textContent = "+" + k;
+    for (let j = 0; j <= k; j++) nodes[j].classList.add("on");
+  };
+  const settle = () => { const v = $("verdict"); if (v) v.classList.remove("wait"); const t = $("tracker"); if (t) t.outerHTML = tracker(-1); };
+  if (!live) { at(r.pts); }
+  else if (!r.pts) { nodes[0].classList.add("on"); sfx.buzz(); setTimeout(settle, 500); }
+  else {
+    nodes[0].classList.add("on"); const round = S.round;
+    for (let k = 1; k <= r.pts; k++) setTimeout(() => {
+      if (S.phase !== "reveal" || S.round !== round || !$("car")) return;
+      at(k); sfx.stop(k);
+      if (k === r.pts) { settle(); if (r.pts >= 4) mood("hop"); }
+    }, 420 * k + 250);
+  }
+  const next = $("next");
+  next.onclick = () => through(() => { if (last) finish(true); else { S.round++; play(); } });
+  try { next.focus({ preventScroll: true }); } catch (e) {}
+}
+function shareText() {
+  const [y, m, d] = S.dateKey.split("-").map(Number);
+  const head = S.mode === "daily" ? new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Practice ride";
+  return "Last Stop · " + head + "\n" + total() + "/25 stops\n" + S.results.map(r => "●".repeat(r.pts) + "○".repeat(5 - r.pts)).join("\n");
+}
+function finish(fresh) {
+  S.phase = "done"; scene();
+  if (S.mode === "daily") save({ dateKey: S.dateKey, cats: S.cats, results: S.results });
+  const t = total(), rank = RANKS.find(x => t >= x[0]), segs = [];
+  S.results.forEach((r, i) => { for (let k = 0; k < r.pts; k++) segs.push(i + 1); });
+  app.innerHTML =
+    '<header class="sign">' + pigeon() + '<div class="eyebrow">' + (S.mode === "daily" ? esc(niceDate(S.dateKey)) : "Practice ride") + '</div>' +
+    '<p class="total"><span id="count">' + t + '</span><small> / 25 stops</small></p><div class="route' + (fresh && !calm ? " run" : "") + '" id="route" aria-hidden="true">' + Array.from({ length: 25 }, (_, k) => '<i class="' + (k < segs.length ? "on c" + segs[k] : "") + '" style="animation-delay:' + (0.48 + 0.9 * (1 - Math.cbrt(1 - Math.min(1, (k + 1) / Math.max(1, t))))).toFixed(2) + 's"></i>').join("") + '<div class="car" id="rcar" style="left:' + (fresh && !calm ? 0 : t * 4) + '%">' + carSvg("") + '</div></div>' +
+    '<h1 class="prompt">You ride like a ' + rank[1] + '.</h1><p>' + rank[2] + '</p></header>' +
+    '<section class="card"><ul class="legs">' + S.cats.map((id, i) => { const cat = byId(id), r = S.results[i], best = sample(cat, 5, 1, r.name)[0];
+      return '<li class="c' + (i + 1) + '"><span class="bullet">' + (i + 1) + '</span><span class="txt"><span class="q">' + esc(cat.short) + '</span><span class="a">' +
+        (r.name ? esc(r.name) : "No answer") + '</span>' + (r.pts < 5 && best ? '<span class="best">5 stops: ' + esc(best) + '</span>' : '') + '</span>' + pips(r.pts) + '</li>'; }).join("") + '</ul>' +
+    '<textarea class="share" id="share" rows="7" readonly aria-label="Result to share">' + esc(shareText()) + '</textarea>' +
+    '<div class="row"><button class="btn" id="copy" type="button">Copy result</button><button class="btn ghost" id="again" type="button">Take a practice ride</button></div>' +
+    '<p class="copied" id="copied" role="status"></p>' +
+    '<p class="note">' + (S.mode === "daily" ? "A new set of five lines arrives at midnight. " : "") + 'Practice rides draw a random set and don\'t change today\'s result.</p></section>';
+  if (fresh && !calm) {
+    const el = $("count"), t0 = performance.now(), step = now => { const p = Math.min(1, (now - t0) / 900); if (!el.isConnected) return; el.textContent = Math.round(t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = "0"; requestAnimationFrame(() => requestAnimationFrame(() => { const c = $("rcar"); if (c) c.style.left = t * 4 + "%"; })); setTimeout(() => requestAnimationFrame(now => { step(now); }), 480);
+    if (t >= 12) setTimeout(() => { sfx.fanfare(); confetti(t >= 22 ? 90 : t >= 17 ? 60 : 30); mood("hop"); }, 700);
+  }
+  $("copy").onclick = () => {
+    const ta = $("share"), note = $("copied");
+    const fallback = () => { ta.focus(); ta.select(); note.textContent = "Selected. Press Ctrl or Cmd + C to copy."; };
+    try { navigator.clipboard.writeText(ta.value).then(() => { note.textContent = "Copied."; }, fallback); } catch (e) { fallback(); }
+  };
+  $("again").onclick = () => through(() => { const key = todayKey(); S = { mode: "practice", dateKey: key, cats: draw("practice:" + Date.now()), round: 0, results: [], phase: "play" }; play(); });
+}
+
+function start(saved) {
+  if (saved && saved.cats && saved.phase) { S = saved;
+    if (S.phase === "play") play(S.leftMs > 0 ? S.leftMs : 1000); else if (S.phase === "reveal") reveal(false); else if (S.phase === "done") finish(false); else intro();
+    return; }
+  const key = todayKey(), prior = load();
+  S = { mode: "daily", dateKey: key, cats: draw("laststop:" + key), round: 0, results: [], phase: "intro" };
+  if (prior && prior.dateKey === key && Array.isArray(prior.results) && prior.results.length === 5) { S.cats = prior.cats; S.results = prior.results; S.round = 4; finish(false); }
+  else intro();
+}
+if (hasDom) {
+  buildSky(); paintSound();
+  $("snd").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("laststop.sound", soundOn ? "on" : "off"); } catch (e) {} paintSound(); if (soundOn) sfx.chime(); };
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => S);
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
+}
+</script>
+<!--/page-->
+</body>
+</html>
