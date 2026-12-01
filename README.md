@@ -1,16 +1,22 @@
 # Last Stop
 
-A daily New York City trivia game. Five prompts, 30 seconds each. Any correct answer counts, and the less obvious it is, the farther you ride: 1 stop for the answer everyone gives, up to 5 for one almost nobody would.
+A daily New York City trivia game with two modes: a trivia ride where rarer answers score more, and a map mode where closer places score more.
 
 Play it at https://deepak-or1.github.io/last-stop/
 
+## Two modes
+
+- **Today's ride.** Five prompts, 30 seconds each. The first three are things everyone knows (movies, music, food) with a New York condition, the fourth takes some New York knowledge, and the fifth is hard. Any correct answer counts, and the less obvious it is, the farther you ride.
+- **Pin drop.** A pin lands on a street corner and asks for one kind of place near it, such as a subway station or a park. The closest ones to the pin earn the most stops.
+
 ## How it is built
 
-Everything is in `index.html`: the answer lists, the matching, the art and the sound. There is no build step and no server. Open the file in a browser to run it.
+Everything is in `index.html`: the answer lists, the matching, the art, the sound and the coordinates. There is no build step and no server. Open the file in a browser to run it.
 
-- The day's five categories are drawn from the date, so everyone gets the same set.
-- Stop values are an editorial call on how well known each answer is. They are not measured from players.
-- Your result for the day and the sound setting are kept in the browser's local storage. Nothing is sent anywhere.
+- The day's set is drawn from the date, so everyone gets the same one.
+- Stop values in Today's ride are an editorial call on how well known each answer is. They are not measured from players.
+- Your results for the day and the sound setting are kept in the browser's local storage. Nothing is sent anywhere.
+- Pin drop shows street map pictures from OpenStreetMap's public tile server. Map data © OpenStreetMap contributors, available under the Open Database License. Station locations come from the MTA's open Subway Stations dataset.
 
 ## Contributing
 
